@@ -2,7 +2,6 @@ module
 
 public import MoserPolygon.Long
 import Mathlib.Tactic
--- Modified by Michael King, 2026: ite_eq_left/ite_eq_right renamed to if_pos/if_neg for Lean 4.33.1. See NOTICE.
 
 /-! # Adding inequalities -/
 
@@ -134,7 +133,7 @@ theorem State.add (h : State P D Z E) {z : ℕ} (hz : z < 64) (w p m : ℕ)
     (hf : lo p + lo m ≤ hi p + hi m) :
     State P D (Z + w * (p * aft z + m * bef z)) (E + w * (D * dt p m (P z))) := by
   obtain ⟨j, g, s, h1, h2, h3, h4⟩ := h
-  have a65 : aftF z 65 = 1 := by rw [aftF, if_pos (by omega)]
+  have a65 : aftF z 65 = 1 := by rw [aftF, ite_eq_left (by omega)]
   have b65 : befF z 65 = 1 := by simp [befF]
   have a1 (k : ℕ) : aftF z k ≤ 1 := by rw [aftF]; split_ifs <;> simp
   have b1 (k : ℕ) : befF z k ≤ 1 := by rw [befF]; split_ifs <;> simp
@@ -180,7 +179,7 @@ theorem State.add (h : State P D Z E) {z : ℕ} (hz : z < 64) (w p m : ℕ)
         (fun k => s k + w * (hi p * aftF z k + hi m * befF z k)) = ev P 64 g s + w * dt p m (P z) := by
       have : w * dt p m (P z) = ∑ c ∈ range 64, (if c = z then w * dt p m (P c) else 0) := by
         rw [sum_ite_eq' (range 64) z (fun c => w * dt p m (P c)),
-          if_pos (Finset.mem_range.mpr hz)]
+          ite_eq_left (Finset.mem_range.mpr hz)]
       rw [this, ev, ev, ← sum_add_distrib]
       refine sum_congr rfl fun c hc => ?_
       obtain ⟨e1, e2⟩ := hs c (Finset.mem_range.mp hc)

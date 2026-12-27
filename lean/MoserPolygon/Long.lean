@@ -2,7 +2,6 @@ module
 
 public import MoserPolygon.Lists
 import Mathlib.Tactic
--- Modified by Michael King, 2026: ite_eq_left/ite_eq_right renamed to if_pos/if_neg for Lean 4.33.1. See NOTICE.
 
 /-! # Long numbers -/
 
@@ -97,9 +96,9 @@ theorem pack_last (f : ℕ → ℕ) (m : ℕ) : f m * fld ^ m ≤ pack f (m + 1)
 theorem pack_pad (f : ℕ → ℕ) (m n : ℕ) (h : m ≤ n) :
     pack (fun k => if k < m then f k else 0) n = pack f m := by
   rw [pack, pack, ← sum_subset (range_mono h)]
-  · exact sum_congr rfl fun k hk => by rw [if_pos (Finset.mem_range.mp hk)]
+  · exact sum_congr rfl fun k hk => by rw [ite_eq_left (Finset.mem_range.mp hk)]
   · intro k _ hk
-    rw [if_neg (fun h => hk (Finset.mem_range.mpr h)), zero_mul]
+    rw [ite_eq_right (fun h => hk (Finset.mem_range.mpr h)), zero_mul]
 
 theorem pack_land {f g : ℕ → ℕ} {m : ℕ} (hf : ∀ k < m, f k < fld) (hg : ∀ k < m, g k < fld) :
     pack f m &&& pack g m = pack (fun k => f k &&& g k) m := by
@@ -127,10 +126,10 @@ theorem pack_aft (z : ℕ) (hz : z < 64) : pack (aftF z) 66 = fld ^ (z + 1) * on
   have h : pack (aftF z) 66 = ∑ k ∈ Ico (z + 1) 66, fld ^ k := by
     rw [pack, range_eq_Ico, ← sum_Ico_consecutive _ (Nat.zero_le (z + 1)) (by omega : z + 1 ≤ 66)]
     have h0 : ∑ k ∈ Ico 0 (z + 1), aftF z k * fld ^ k = 0 := sum_eq_zero fun k hk => by
-      rw [aftF, if_neg (by have := mem_Ico.mp hk; omega), zero_mul]
+      rw [aftF, ite_eq_right (by have := mem_Ico.mp hk; omega), zero_mul]
     rw [h0, zero_add]
     refine sum_congr rfl fun k hk => ?_
-    rw [aftF, if_pos (by have := mem_Ico.mp hk; omega), one_mul]
+    rw [aftF, ite_eq_left (by have := mem_Ico.mp hk; omega), one_mul]
   have e : 66 - (z + 1) = 65 - z := by omega
   rw [h, sum_Ico_eq_sum_range, e, one_eq, mul_sum]
   exact sum_congr rfl fun k _ => pow_add _ _ _
@@ -160,8 +159,8 @@ theorem bef_eq (z : ℕ) (hz : z < 64) : bef z = 64 * (z + 1) + fld * pack (befF
       pack_congr fun k hk => by
         simp only [befF]
         by_cases h : k ≤ z
-        · rw [if_pos (Or.inl h), if_pos (by omega)]
-        · rw [if_neg (by omega), if_neg (by omega)]
+        · rw [ite_eq_left (Or.inl h), ite_eq_left (by omega)]
+        · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     rw [h3, h4, pack_pad (fun _ => 1) (z + 1) 65 (by omega), pack_one]
     simp [befF]
   rw [h1, h2, Nat.shiftLeft_eq, ← fld_eq, mul_comm fld]
@@ -188,10 +187,10 @@ theorem band_bit {p q k : ℕ} (h : (top * (one p - one q)).testBit (256 * k + 2
       rw [one_eq, one_eq, ← sum_range_add_sum_Ico _ hpq, Nat.add_sub_cancel_left, mul_sum, pack,
         range_eq_Ico, ← sum_Ico_consecutive _ (Nat.zero_le q) hpq]
       have h0 : ∑ k ∈ Ico 0 q, (if q ≤ k then top else 0) * fld ^ k = 0 := sum_eq_zero fun k hk => by
-        rw [if_neg (by have := mem_Ico.mp hk; omega), zero_mul]
+        rw [ite_eq_right (by have := mem_Ico.mp hk; omega), zero_mul]
       rw [h0, zero_add]
       refine sum_congr rfl fun k hk => ?_
-      rw [if_pos (mem_Ico.mp hk).1]
+      rw [ite_eq_left (mem_Ico.mp hk).1]
     have hlt : ∀ j < p, (if q ≤ j then top else 0) < fld := fun j _ => by
       split_ifs; exacts [top_lt, fld_pos]
     rw [h1] at h
@@ -199,7 +198,7 @@ theorem band_bit {p q k : ℕ} (h : (top * (one p - one q)).testBit (256 * k + 2
     · refine ⟨?_, hk⟩
       rw [pack_testBit hlt hk (by norm_num)] at h
       by_contra hq
-      rw [if_neg hq, Nat.zero_testBit] at h
+      rw [ite_eq_right hq, Nat.zero_testBit] at h
       exact absurd h (by simp)
     · exfalso
       have : pack (fun k => if q ≤ k then top else 0) p < 2 ^ (256 * k + 255) := by

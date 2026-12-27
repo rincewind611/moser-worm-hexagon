@@ -2,7 +2,6 @@ module
 
 public import MoserPolygon.Length
 import Mathlib.Tactic
--- Modified by Michael King, 2026: ite_eq_left/ite_eq_right renamed to if_pos/if_neg for Lean 4.33.1. See NOTICE.
 
 /-!
 # Why a checked case tree is a proof
@@ -341,8 +340,8 @@ theorem read_state {P : ℕ → Plane} {D Z n : ℕ} {E : ℝ} (h : State P D Z 
   -- everything is zero outside the fields that are used
   let g' : ℕ → ℕ := fun k => if k < 66 then g k else 0
   let s' : ℕ → ℕ := fun k => if k < 66 then s k else 0
-  have g'e (k : ℕ) (hk : k < 66) : g' k = g k := if_pos hk
-  have s'e (k : ℕ) (hk : k < 66) : s' k = s k := if_pos hk
+  have g'e (k : ℕ) (hk : k < 66) : g' k = g k := ite_eq_left hk
+  have s'e (k : ℕ) (hk : k < 66) : s' k = s k := ite_eq_left hk
   have hF' : pack F 66 = pack (fun k => g' k + hlf * s' k) 66 :=
     pack_congr fun k hk => by simp only [hF]; rw [g'e k hk, s'e k hk]
   have L1 : low n (pack F 66) = pack g' (n + 1) := by
@@ -353,7 +352,7 @@ theorem read_state {P : ℕ → Plane} {D Z n : ℕ} {E : ℝ} (h : State P D Z 
     exacts [(gl k hk).trans hoff, hlf_pos]
   have s'l (k : ℕ) (hk : k < 66) : s' k < hlf := by rw [s'e k hk]; exact (sl k hk).trans hoff
   have L2 : low n (pack F 66 >>> 128) = pack s' (n + 1) := by
-    have a1 := half_shift g' s' 66 (g'l 0) (if_neg (lt_irrefl _))
+    have a1 := half_shift g' s' 66 (g'l 0) (ite_eq_right (lt_irrefl _))
     have a2 : ∀ k < 66, s' k + hlf * g' (k + 1) < fld := fun k hk => by
       calc s' k + hlf * g' (k + 1) < hlf + hlf * g' (k + 1) := by have := s'l k hk; omega
         _ = hlf * (g' (k + 1) + 1) := by ring
