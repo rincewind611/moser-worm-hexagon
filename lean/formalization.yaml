@@ -1,0 +1,182 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A convex hexagon of area 0.248266 for Moser's worm problem, without reflections"
+  description: >-
+    Moser's worm problem asks for the smallest area of a shape in the plane that can cover every curve
+    of length one. This project treats convex shapes, where the curve may be rotated and translated but
+    not reflected. This is constant 13a in the list "Optimization constants in mathematics". The theorem
+    `moser_hexagon` gives an explicit convex hexagon with rational coefficients. It states that every
+    curve of length one fits in this hexagon after a rotation and a translation, and that the area of
+    the hexagon is exactly
+    7757880295194700634386091449287593273633/31248305237100189377660000000000000000000, which is
+    0.24826563349... The constant is therefore at most this number. The theorem does not say that the
+    hexagon is the smallest possible shape, and it is not the smallest area claimed: a decagon of area
+    0.2479485223 was announced by Roberto Blanco Gómez on 27 December 2026. The method, the checker and
+    almost all of the Lean framework are by Joost de Winter, who proved the same kind of result for an
+    octagon of area 0.2485967593... New here are the shape, its certificate and the files that connect
+    them to that framework. A tree of 10,505 rotations and 1,647 comparisons splits all possibilities
+    into 54,173 cases. In each case a weighted sum of inequalities shows that a curve that does not fit
+    would be longer than one. The kernel of Lean evaluates all cases.
+  authors:
+    - "Michael King"
+  responsible_maintainers:
+    - "Michael King"
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.MG"]
+  msc2020: ["52A38", "52A10", "52C15"]
+
+sources:
+  - title: "A smaller convex cover for Moser's worm problem"
+    authors:
+      - "Joost de Winter"
+    id: "https://github.com/JoostdeWinter/moser-worm-cover"
+    type: "other"
+    location: "commit 8f50028c73b1a232dc30f7c39bc805fe582455c9; paper/moser-cover.pdf, Section 2"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: >-
+      Source of the method for any convex polygon, the certificate format, the search program, the two
+      Python checkers and the Lean framework. The same argument is applied here to another polygon, with
+      no new argument. Unpublished manuscript, not peer reviewed.
+  - title: "Improved bounds for universal convex covers of unit arcs"
+    authors:
+      - "Ethan Keller"
+    id: "https://arxiv.org/abs/2609.21968"
+    type: "paper"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: >-
+      Source of the reduction from a curve to a polygon with a short path and a finite tree of cases,
+      used here through the work of Joost de Winter and G. Du. Keller treats a quadrilateral and allows
+      reflections, which is a different version of the problem.
+  - title: "Rotation-only certificate for a convex cover of unit arcs"
+    authors:
+      - "Alex Gu"
+    id: "https://github.com/FireflySentinel/optimization-constants-llm-experiment/tree/a7dcaf1d16d13f4e0deb49af73783658c23d49c4/moser-worm-cover"
+    type: "other"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: "Source of the step that avoids reflections: the path is read backwards where Keller reflects it."
+  - title: "A hexagon of area 0.248489 for Moser's worm problem without reflections"
+    authors:
+      - "Pranav Bijwe"
+    id: "https://github.com/pranavbijwe/moser-worm-se2-record"
+    type: "other"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: >-
+      The starting shape. Its side directions and offsets were both changed here. The title is a
+      description, not the name of a paper. No code or certificate was copied.
+  - title: "Two Rational Hexagons for Moser's Worm Problem"
+    authors:
+      - "Tomás Correia"
+    id: "https://doi.org/10.5281/zenodo.25421571"
+    type: "other"
+    relationship: "background"
+    note: "Source of the side directions that Bijwe's hexagon keeps."
+  - title: "An upper bound C_13a < 0.2479486 for Moser's worm problem under rotations and translations"
+    authors:
+      - "Roberto Blanco Gómez"
+    id: "https://doi.org/10.5281/zenodo.25688823"
+    type: "other"
+    relationship: "background"
+    note: >-
+      A smaller area, 0.2479485223, announced on 27 December 2026 with exact computer checks. We know of
+      no Lean proof of it and have not checked it.
+  - title: "Optimization constants in mathematics, constant 13a"
+    contributors:
+      - name: "Damek Davis"
+        role: "maintainer"
+      - name: "Paata Ivanisvili"
+        role: "maintainer"
+      - name: "Terence Tao"
+        role: "maintainer"
+    id: "https://teorth.github.io/optimizationproblems/constants/13a.html"
+    type: "other"
+    relationship: "background"
+    note: "Defines the constant without reflections and lists the known bounds."
+
+related_formalizations:
+  - id: "https://github.com/JoostdeWinter/moser-worm-cover"
+    relationship: "builds-on"
+    note: >-
+      Joost de Winter, commit 8f50028: an octagon of area 0.2485967593... for the same constant. All
+      eleven framework files in MoserPolygon/ (outside Hexagon/) and MoserWormCover/ are unchanged
+      copies. The files in Hexagon/, Solution.lean and Challenge.lean are adapted from the octagon files.
+  - id: "https://github.com/math-optimization-problems/c13a-moser-convex-worm-cover"
+    relationship: "builds-on"
+    note: >-
+      G. Du, commit 046dd6f, PALOMAR-2026-12-20-000156: a quadrilateral of area 0.2564005641 for the same
+      constant. The three files in MoserWormCover/ and the definitions in Challenge.lean come from it.
+  - id: "https://github.com/ethan-keller/moser-worm-improved-bounds"
+    relationship: "builds-on"
+    note: "Ethan Keller, the formalization that belongs to arXiv:2609.21968. The files by G. Du adapt it."
+
+status:
+  scope: >-
+    Lean 4.33.1 has checked the complete proof (commit c2a50485449395bbfd1b30fc11fb8e97c2d5cd4d of this
+    repository). This Lean 4.36.0 version has not been compiled as a whole yet, so the counts and axioms
+    below are those of the 4.33.1 run. The result: the hexagon is convex, every continuous curve on [0, 1]
+    with length (total variation) exactly one fits in it after a rotation and a translation, and its
+    Lebesgue measure is the stated number. Not covered: whether a smaller convex cover exists, and curves
+    shorter than one, which the theorem does not mention. The count of sorry excludes the deliberate
+    placeholder in Challenge.lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "moser_hexagon"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude (Anthropic)"]
+      tool_setup: >-
+        Claude searched for the hexagon with de Winter's search program, solved two cases of the
+        certificate again, ran the checks and the Lean 4.33.1 build, and drafted the documentation.
+    - method: "agent"
+      models: ["gpt-6.2-sol", "gpt-6.3-astra"]
+      tool_setup: >-
+        Codex (OpenAI) wrote the Lean files for this hexagon, adapted from de Winter's octagon files, and
+        the changes for the separate Lean 4.33.1 version. According to its session records, gpt-6.2-sol
+        prepared the hexagon files and gpt-6.3-astra reviewed them.
+  notes: >-
+    Michael King directed the work and is responsible for it. Cost and time were not tracked in full.
+
+fidelity:
+  divergences: >-
+    None known. The statement excludes reflections, as constant 13a does. Moser's original question also
+    allows shapes that are not convex.
+
+review:
+  status: "agent-reviewed"
+  reviewers: ["Claude (Anthropic)", "Codex (OpenAI)"]
+  notes: >-
+    The two AI systems that did the work also reviewed it. That is not an independent review, and no
+    person outside the project has reviewed the result. The same case tree was also checked with de
+    Winter's two Python programs in this repository, verify.py and audit.py.
+
+alignment:
+  statements:
+    - source: "README.md, section What is proved"
+      lean: "moser_hexagon"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        Proved in Solution.lean and checked with Lean 4.33.1; the check with 4.36.0 is pending.
+        Challenge.lean states the same theorem with a deliberate sorry, and the proof does not import it.
+        The six inequalities are the sides of the hexagon as exact fractions. The predicate
+        IsConvexRigidUniversalCover says that the set is convex and that for every curve of length one
+        some map z ↦ u z + t with |u| = 1 moves the curve into the set.
+
+acknowledgements: >-
+  Mathlib. Joost de Winter, G. Du and Ethan Keller for the formalizations that this proof builds on, and
+  Alex Gu, Pranav Bijwe and Tomás Correia for the earlier shapes and certificates.
