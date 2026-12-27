@@ -1,0 +1,201 @@
+--- a/lean-toolchain
++++ b/lean-toolchain
+@@ -1 +1 @@
+-leanprover/lean4:v4.36.0
++leanprover/lean4:v4.33.1
+--- a/MoserPolygon/Force.lean
++++ b/MoserPolygon/Force.lean
+@@ -3,4 +3,5 @@
+ public import MoserPolygon.Long
+ import Mathlib.Tactic
++-- Modified by Michael King, 2026: ite_eq_left/ite_eq_right renamed to if_pos/if_neg for Lean 4.33.1. See NOTICE.
+ 
+ /-! # Adding inequalities -/
+@@ -134,5 +135,5 @@
+     State P D (Z + w * (p * aft z + m * bef z)) (E + w * (D * dt p m (P z))) := by
+   obtain ⟨j, g, s, h1, h2, h3, h4⟩ := h
+-  have a65 : aftF z 65 = 1 := by rw [aftF, ite_eq_left (by omega)]
++  have a65 : aftF z 65 = 1 := by rw [aftF, if_pos (by omega)]
+   have b65 : befF z 65 = 1 := by simp [befF]
+   have a1 (k : ℕ) : aftF z k ≤ 1 := by rw [aftF]; split_ifs <;> simp
+@@ -180,5 +181,5 @@
+       have : w * dt p m (P z) = ∑ c ∈ range 64, (if c = z then w * dt p m (P c) else 0) := by
+         rw [sum_ite_eq' (range 64) z (fun c => w * dt p m (P c)),
+-          ite_eq_left (Finset.mem_range.mpr hz)]
++          if_pos (Finset.mem_range.mpr hz)]
+       rw [this, ev, ev, ← sum_add_distrib]
+       refine sum_congr rfl fun c hc => ?_
+--- a/MoserPolygon/Long.lean
++++ b/MoserPolygon/Long.lean
+@@ -3,4 +3,5 @@
+ public import MoserPolygon.Lists
+ import Mathlib.Tactic
++-- Modified by Michael King, 2026: ite_eq_left/ite_eq_right renamed to if_pos/if_neg for Lean 4.33.1. See NOTICE.
+ 
+ /-! # Long numbers -/
+@@ -97,7 +98,7 @@
+     pack (fun k => if k < m then f k else 0) n = pack f m := by
+   rw [pack, pack, ← sum_subset (range_mono h)]
+-  · exact sum_congr rfl fun k hk => by rw [ite_eq_left (Finset.mem_range.mp hk)]
++  · exact sum_congr rfl fun k hk => by rw [if_pos (Finset.mem_range.mp hk)]
+   · intro k _ hk
+-    rw [ite_eq_right (fun h => hk (Finset.mem_range.mpr h)), zero_mul]
++    rw [if_neg (fun h => hk (Finset.mem_range.mpr h)), zero_mul]
+ 
+ theorem pack_land {f g : ℕ → ℕ} {m : ℕ} (hf : ∀ k < m, f k < fld) (hg : ∀ k < m, g k < fld) :
+@@ -127,8 +128,8 @@
+     rw [pack, range_eq_Ico, ← sum_Ico_consecutive _ (Nat.zero_le (z + 1)) (by omega : z + 1 ≤ 66)]
+     have h0 : ∑ k ∈ Ico 0 (z + 1), aftF z k * fld ^ k = 0 := sum_eq_zero fun k hk => by
+-      rw [aftF, ite_eq_right (by have := mem_Ico.mp hk; omega), zero_mul]
++      rw [aftF, if_neg (by have := mem_Ico.mp hk; omega), zero_mul]
+     rw [h0, zero_add]
+     refine sum_congr rfl fun k hk => ?_
+-    rw [aftF, ite_eq_left (by have := mem_Ico.mp hk; omega), one_mul]
++    rw [aftF, if_pos (by have := mem_Ico.mp hk; omega), one_mul]
+   have e : 66 - (z + 1) = 65 - z := by omega
+   rw [h, sum_Ico_eq_sum_range, e, one_eq, mul_sum]
+@@ -160,6 +161,6 @@
+         simp only [befF]
+         by_cases h : k ≤ z
+-        · rw [ite_eq_left (Or.inl h), ite_eq_left (by omega)]
+-        · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
++        · rw [if_pos (Or.inl h), if_pos (by omega)]
++        · rw [if_neg (by omega), if_neg (by omega)]
+     rw [h3, h4, pack_pad (fun _ => 1) (z + 1) 65 (by omega), pack_one]
+     simp [befF]
+@@ -188,8 +189,8 @@
+         range_eq_Ico, ← sum_Ico_consecutive _ (Nat.zero_le q) hpq]
+       have h0 : ∑ k ∈ Ico 0 q, (if q ≤ k then top else 0) * fld ^ k = 0 := sum_eq_zero fun k hk => by
+-        rw [ite_eq_right (by have := mem_Ico.mp hk; omega), zero_mul]
++        rw [if_neg (by have := mem_Ico.mp hk; omega), zero_mul]
+       rw [h0, zero_add]
+       refine sum_congr rfl fun k hk => ?_
+-      rw [ite_eq_left (mem_Ico.mp hk).1]
++      rw [if_pos (mem_Ico.mp hk).1]
+     have hlt : ∀ j < p, (if q ≤ j then top else 0) < fld := fun j _ => by
+       split_ifs; exacts [top_lt, fld_pos]
+@@ -199,5 +200,5 @@
+       rw [pack_testBit hlt hk (by norm_num)] at h
+       by_contra hq
+-      rw [ite_eq_right hq, Nat.zero_testBit] at h
++      rw [if_neg hq, Nat.zero_testBit] at h
+       exact absurd h (by simp)
+     · exfalso
+--- a/MoserPolygon/Sound.lean
++++ b/MoserPolygon/Sound.lean
+@@ -3,4 +3,5 @@
+ public import MoserPolygon.Length
+ import Mathlib.Tactic
++-- Modified by Michael King, 2026: ite_eq_left/ite_eq_right renamed to if_pos/if_neg for Lean 4.33.1. See NOTICE.
+ 
+ /-!
+@@ -341,6 +342,6 @@
+   let g' : ℕ → ℕ := fun k => if k < 66 then g k else 0
+   let s' : ℕ → ℕ := fun k => if k < 66 then s k else 0
+-  have g'e (k : ℕ) (hk : k < 66) : g' k = g k := ite_eq_left hk
+-  have s'e (k : ℕ) (hk : k < 66) : s' k = s k := ite_eq_left hk
++  have g'e (k : ℕ) (hk : k < 66) : g' k = g k := if_pos hk
++  have s'e (k : ℕ) (hk : k < 66) : s' k = s k := if_pos hk
+   have hF' : pack F 66 = pack (fun k => g' k + hlf * s' k) 66 :=
+     pack_congr fun k hk => by simp only [hF]; rw [g'e k hk, s'e k hk]
+@@ -353,5 +354,5 @@
+   have s'l (k : ℕ) (hk : k < 66) : s' k < hlf := by rw [s'e k hk]; exact (sl k hk).trans hoff
+   have L2 : low n (pack F 66 >>> 128) = pack s' (n + 1) := by
+-    have a1 := half_shift g' s' 66 (g'l 0) (ite_eq_right (lt_irrefl _))
++    have a1 := half_shift g' s' 66 (g'l 0) (if_neg (lt_irrefl _))
+     have a2 : ∀ k < 66, s' k + hlf * g' (k + 1) < fld := fun k hk => by
+       calc s' k + hlf * g' (k + 1) < hlf + hlf * g' (k + 1) := by have := s'l k hk; omega
+--- a/MoserWormCover/FiniteArcReduction.lean
++++ b/MoserWormCover/FiniteArcReduction.lean
+@@ -12,4 +12,5 @@
+ import Mathlib.Tactic
+ public import MoserWormCover.PlanarGeometry
++-- Modified by Michael King, 2026: ite_eq_left/ite_eq_right renamed to if_pos/if_neg for Lean 4.33.1. See NOTICE.
+ 
+ 
+@@ -589,8 +590,8 @@
+ 
+ lemma blockRev_of_mem {j j' i : ℕ} (h : j + 1 ≤ i ∧ i ≤ j') :
+-    blockRev j j' i = j + 1 + j' - i := ite_eq_left h
++    blockRev j j' i = j + 1 + j' - i := if_pos h
+ 
+ lemma blockRev_of_not_mem {j j' i : ℕ} (h : ¬(j + 1 ≤ i ∧ i ≤ j')) :
+-    blockRev j j' i = i := ite_eq_right h
++    blockRev j j' i = i := if_neg h
+ 
+ lemma blockRev_le {j j' k : ℕ} (h : j' ≤ k) (i : ℕ) (hi : i ≤ k) :
+@@ -1138,5 +1139,5 @@
+ theorem closedBoundaryIndex_of_lt {k : ℕ} (i : Fin (k + 2)) (hi : i.val < k + 1) :
+     (closedBoundaryIndex k i).val = i.val := by
+-  simp only [closedBoundaryIndex, ite_eq_right (by omega : i.val ≠ k + 1)]
++  simp only [closedBoundaryIndex, if_neg (by omega : i.val ≠ k + 1)]
+ 
+ theorem IsBoundaryInterval.preimage_closedBoundary {k : ℕ} {S : Set (Fin (k + 1))}
+@@ -2129,5 +2130,5 @@
+ 
+ theorem key_base_lt {i : Fin n} (ha : i ≠ F.base) : F.key F.base < F.key i := by
+-  simp only [key, ite_eq_right ha]
++  simp only [key, if_neg ha]
+   split_ifs <;> exact WithBot.bot_lt_coe _
+ 
+@@ -2432,5 +2433,5 @@
+ theorem endKey_le {i j : Fin n} (hi : i ≠ F.base) (hj : j ≠ F.base)
+     (h : F.key i ≤ F.key j) : F.endKey i ≤ F.endKey j := by
+-  simpa only [endKey, ite_eq_right hi, ite_eq_right hj, WithTop.coe_le_coe] using h
++  simpa only [endKey, if_neg hi, if_neg hj, WithTop.coe_le_coe] using h
+ 
+ theorem endKey_tip_le (j : Fin n) : F.endKey F.tip ≤ F.endKey j := by
+@@ -2555,13 +2556,13 @@
+     {i j : Fin (k + 1)} (h : F.endKey i ≤ F.endKey j) : F.endPosition e i ≤ F.endPosition e j := by
+   by_cases hj : j = F.base
+-  · simp only [endPosition, ite_eq_left hj]
++  · simp only [endPosition, if_pos hj]
+     split_ifs <;> change _ ≤ k + 1 <;> omega
+   have hi : i ≠ F.base := by
+     intro hi
+-    simp only [endKey, ite_eq_left hi, ite_eq_right hj] at h
++    simp only [endKey, if_pos hi, if_neg hj] at h
+     exact WithTop.not_top_le_coe _ h
+-  simp only [endPosition, ite_eq_right hi, ite_eq_right hj, Fin.castSucc_le_castSucc_iff]
++  simp only [endPosition, if_neg hi, if_neg hj, Fin.castSucc_le_castSucc_iff]
+   apply he.le_iff_le.mp
+-  simpa only [endKey, ite_eq_right hi, ite_eq_right hj, WithTop.coe_le_coe,
++  simpa only [endKey, if_neg hi, if_neg hj, WithTop.coe_le_coe,
+     Function.comp_apply, e.apply_symm_apply] using h
+ 
+@@ -2569,7 +2570,7 @@
+     (i : Fin (k + 1)) : e (closedBoundaryIndex k (F.endPosition e i)) = i := by
+   by_cases hi : i = F.base
+-  · simp only [endPosition, ite_eq_left hi, closedBoundaryIndex, Fin.val_mk, ↓reduceIte]
++  · simp only [endPosition, if_pos hi, closedBoundaryIndex, Fin.val_mk, ↓reduceIte]
+     exact (F.sorted_base e he).trans hi.symm
+-  · simp only [endPosition, ite_eq_right hi]
++  · simp only [endPosition, if_neg hi]
+     have hh : closedBoundaryIndex k (e.symm i).castSucc = e.symm i := by
+       apply Fin.ext
+@@ -2612,5 +2613,5 @@
+     intro a b hab
+     by_cases ha : a = floorMinus kR kL
+-    · simp only [lift, ite_eq_left ha]; exact Fin.zero_le _
++    · simp only [lift, if_pos ha]; exact Fin.zero_le _
+     have hb : b ≠ floorMinus kR kL := by
+       intro hb
+@@ -2619,5 +2620,5 @@
+       have ha0 : a.val = 0 := by omega
+       exact ha (Fin.ext ha0)
+-    simp only [lift, ite_eq_right ha, ite_eq_right hb]
++    simp only [lift, if_neg ha, if_neg hb]
+     exact F.endPosition_mono e he (F.contact_endKey_order top ht hmax contact hbase htip htop
+       uR uL hRsign hLsign hRangle hLangle hR hL a b hab ha)
+@@ -2625,9 +2626,9 @@
+       e (closedBoundaryIndex P.edges (lift l)) = contact l := by
+     by_cases hl : l = floorMinus kR kL
+-    · simp only [lift, ite_eq_left hl]
++    · simp only [lift, if_pos hl]
+       have hz : closedBoundaryIndex P.edges 0 = 0 := by
+         apply Fin.ext; simp [closedBoundaryIndex]
+       rw [hz, F.sorted_base e he, hl, hbase]
+-    · simp only [lift, ite_eq_right hl]
++    · simp only [lift, if_neg hl]
+       exact F.endPosition_vertex e he _
+   have hpath := P.contact_prefix_boundaryInterval hV boundary e.symm

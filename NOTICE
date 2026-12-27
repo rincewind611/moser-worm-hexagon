@@ -1,0 +1,54 @@
+This work is a modified version of "moser-worm-cover"
+https://github.com/JoostdeWinter/moser-worm-cover
+commit 8f50028c73b1a232dc30f7c39bc805fe582455c9
+Author: Joost de Winter. Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It includes Lean files by G. Du (copyright 2026 G. Du), which adapt Lean files
+by Ethan Keller (copyright 2026 Ethan Keller), both under the Apache License,
+Version 2.0. See lean/THIRD_PARTY_NOTICES.md.
+
+Files changed from the original:
+  lean/MoserPolygon/Force.lean               lemma names, for Lean 4.33.1
+  lean/MoserPolygon/Long.lean                lemma names, for Lean 4.33.1
+  lean/MoserPolygon/Sound.lean               lemma names, for Lean 4.33.1
+  lean/MoserWormCover/FiniteArcReduction.lean  lemma names, for Lean 4.33.1
+  lean/lean-toolchain                        Lean 4.33.1 instead of 4.36.0
+  lean/lakefile.toml                         Mathlib 4.33.1 instead of 4.36.0
+  lean/lake-manifest.json                    Mathlib 4.33.1 instead of 4.36.0
+  lean/THIRD_PARTY_NOTICES.md                describes these changes
+  lean/Solution.lean                         the hexagon instead of the octagon
+  lean/Challenge.lean                        the hexagon instead of the octagon
+  lean/comparator.json                       the hexagon instead of the octagon
+The changes to the first five files are in lean/framework-4.33.1.patch. The first
+four also carry a comment, after their imports, that says they were modified.
+
+Files adapted from the original's octagon files:
+  lean/MoserPolygon/Hexagon/Shape.lean, Cover.lean and Part00.lean to Part27.lean
+These 30 files, lean/Solution.lean and lean/Challenge.lean carry a comment, after
+their imports, that says they were adapted.
+
+Files made with the original's programs:
+  certificate/hexagon_cover.json.xz  (search program; two cases solved again)
+  lean/data/hexagon/*.txt            (converter; pieces regrouped into 28 files)
+
+Files copied unchanged from the original:
+  LICENSE, verify.py, audit.py, lean/LICENSE, lean/tools/convert.py,
+  lean/MoserPolygon/Checker.lean, Length.lean, Lists.lean, Load.lean, Shape.lean,
+  lean/MoserWormCover/PlanarGeometry.lean, WormDefs.lean
+
+Files added: README.md, NOTICE, SHA256SUMS, check_data.py,
+  certificate/hexagon.json, lean/Audit.lean, lean/framework-4.33.1.patch,
+  evidence/ and licenses/.
+
+The octagon, pentagon, paper, search programs and earlier version in the
+original repository are not included here.
+
+The shape was found by adjusting the hexagon published by Pranav Bijwe,
+https://github.com/pranavbijwe/moser-worm-se2-record
+Copyright (c) 2026 Pranav Bijwe, MIT License (see licenses/Bijwe-MIT.txt).
+That hexagon keeps the side directions of the hexagon published by Tomas Correia,
+"Two Rational Hexagons for Moser's Worm Problem", https://doi.org/10.5281/zenodo.25421571
+(CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Both the directions and
+the offsets were changed here. No code or certificate of either was copied.
+
+Changes and additions: Copyright 2026 Michael King, Apache License, Version 2.0.
