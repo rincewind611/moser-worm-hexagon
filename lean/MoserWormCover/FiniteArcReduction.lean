@@ -11,7 +11,6 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 import Mathlib.Tactic
 public import MoserWormCover.PlanarGeometry
--- Modified by Michael King, 2026: ite_eq_left/ite_eq_right renamed to if_pos/if_neg for Lean 4.33.1. See NOTICE.
 
 
 @[expose] public section
@@ -589,10 +588,10 @@ def blockRev (j j' : ℕ) : ℕ → ℕ := fun i =>
   if j + 1 ≤ i ∧ i ≤ j' then j + 1 + j' - i else i
 
 lemma blockRev_of_mem {j j' i : ℕ} (h : j + 1 ≤ i ∧ i ≤ j') :
-    blockRev j j' i = j + 1 + j' - i := if_pos h
+    blockRev j j' i = j + 1 + j' - i := ite_eq_left h
 
 lemma blockRev_of_not_mem {j j' i : ℕ} (h : ¬(j + 1 ≤ i ∧ i ≤ j')) :
-    blockRev j j' i = i := if_neg h
+    blockRev j j' i = i := ite_eq_right h
 
 lemma blockRev_le {j j' k : ℕ} (h : j' ≤ k) (i : ℕ) (hi : i ≤ k) :
     blockRev j j' i ≤ k := by
@@ -1138,7 +1137,7 @@ def closedBoundaryIndex (k : ℕ) (i : Fin (k + 2)) : Fin (k + 1) :=
 
 theorem closedBoundaryIndex_of_lt {k : ℕ} (i : Fin (k + 2)) (hi : i.val < k + 1) :
     (closedBoundaryIndex k i).val = i.val := by
-  simp only [closedBoundaryIndex, if_neg (by omega : i.val ≠ k + 1)]
+  simp only [closedBoundaryIndex, ite_eq_right (by omega : i.val ≠ k + 1)]
 
 theorem IsBoundaryInterval.preimage_closedBoundary {k : ℕ} {S : Set (Fin (k + 1))}
     (hS : IsBoundaryInterval S) :
@@ -2129,7 +2128,7 @@ theorem key_other {i : Fin n} (ha : i ≠ F.base) (hb : i ≠ F.tip) :
   simp [key, ha, hb]
 
 theorem key_base_lt {i : Fin n} (ha : i ≠ F.base) : F.key F.base < F.key i := by
-  simp only [key, if_neg ha]
+  simp only [key, ite_eq_right ha]
   split_ifs <;> exact WithBot.bot_lt_coe _
 
 theorem key_lt_iff_turn_pos {i j : Fin n} (hia : i ≠ F.base) (hja : j ≠ F.base) :
@@ -2432,7 +2431,7 @@ def endKey (i : Fin n) : WithTop (WithBot (WithBot ℝ)) :=
 
 theorem endKey_le {i j : Fin n} (hi : i ≠ F.base) (hj : j ≠ F.base)
     (h : F.key i ≤ F.key j) : F.endKey i ≤ F.endKey j := by
-  simpa only [endKey, if_neg hi, if_neg hj, WithTop.coe_le_coe] using h
+  simpa only [endKey, ite_eq_right hi, ite_eq_right hj, WithTop.coe_le_coe] using h
 
 theorem endKey_tip_le (j : Fin n) : F.endKey F.tip ≤ F.endKey j := by
   by_cases ha : j = F.base
@@ -2555,23 +2554,23 @@ def endPosition (e : Equiv.Perm (Fin (k + 1))) (i : Fin (k + 1)) : Fin (k + 2) :
 theorem endPosition_mono (e : Equiv.Perm (Fin (k + 1))) (he : StrictMono (F.key ∘ e))
     {i j : Fin (k + 1)} (h : F.endKey i ≤ F.endKey j) : F.endPosition e i ≤ F.endPosition e j := by
   by_cases hj : j = F.base
-  · simp only [endPosition, if_pos hj]
+  · simp only [endPosition, ite_eq_left hj]
     split_ifs <;> change _ ≤ k + 1 <;> omega
   have hi : i ≠ F.base := by
     intro hi
-    simp only [endKey, if_pos hi, if_neg hj] at h
+    simp only [endKey, ite_eq_left hi, ite_eq_right hj] at h
     exact WithTop.not_top_le_coe _ h
-  simp only [endPosition, if_neg hi, if_neg hj, Fin.castSucc_le_castSucc_iff]
+  simp only [endPosition, ite_eq_right hi, ite_eq_right hj, Fin.castSucc_le_castSucc_iff]
   apply he.le_iff_le.mp
-  simpa only [endKey, if_neg hi, if_neg hj, WithTop.coe_le_coe,
+  simpa only [endKey, ite_eq_right hi, ite_eq_right hj, WithTop.coe_le_coe,
     Function.comp_apply, e.apply_symm_apply] using h
 
 theorem endPosition_vertex (e : Equiv.Perm (Fin (k + 1))) (he : StrictMono (F.key ∘ e))
     (i : Fin (k + 1)) : e (closedBoundaryIndex k (F.endPosition e i)) = i := by
   by_cases hi : i = F.base
-  · simp only [endPosition, if_pos hi, closedBoundaryIndex, Fin.val_mk, ↓reduceIte]
+  · simp only [endPosition, ite_eq_left hi, closedBoundaryIndex, Fin.val_mk, ↓reduceIte]
     exact (F.sorted_base e he).trans hi.symm
-  · simp only [endPosition, if_neg hi]
+  · simp only [endPosition, ite_eq_right hi]
     have hh : closedBoundaryIndex k (e.symm i).castSucc = e.symm i := by
       apply Fin.ext
       exact closedBoundaryIndex_of_lt _ (e.symm i).isLt
@@ -2612,24 +2611,24 @@ theorem support_completed_prefix {V : Set Plane} (P : ShortestVertexPath V)
   have hlift : Monotone lift := by
     intro a b hab
     by_cases ha : a = floorMinus kR kL
-    · simp only [lift, if_pos ha]; exact Fin.zero_le _
+    · simp only [lift, ite_eq_left ha]; exact Fin.zero_le _
     have hb : b ≠ floorMinus kR kL := by
       intro hb
       have hb0 : b.val = 0 := congrArg Fin.val hb
       change a.val ≤ b.val at hab
       have ha0 : a.val = 0 := by omega
       exact ha (Fin.ext ha0)
-    simp only [lift, if_neg ha, if_neg hb]
+    simp only [lift, ite_eq_right ha, ite_eq_right hb]
     exact F.endPosition_mono e he (F.contact_endKey_order top ht hmax contact hbase htip htop
       uR uL hRsign hLsign hRangle hLangle hR hL a b hab ha)
   have hliftVertex (l : ContactIndex kR kL) :
       e (closedBoundaryIndex P.edges (lift l)) = contact l := by
     by_cases hl : l = floorMinus kR kL
-    · simp only [lift, if_pos hl]
+    · simp only [lift, ite_eq_left hl]
       have hz : closedBoundaryIndex P.edges 0 = 0 := by
         apply Fin.ext; simp [closedBoundaryIndex]
       rw [hz, F.sorted_base e he, hl, hbase]
-    · simp only [lift, if_neg hl]
+    · simp only [lift, ite_eq_right hl]
       exact F.endPosition_vertex e he _
   have hpath := P.contact_prefix_boundaryInterval hV boundary e.symm
     (fun i => by simpa only [boundary, Function.comp_apply, e.apply_symm_apply] using hvertex i)
