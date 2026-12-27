@@ -8,19 +8,12 @@ by Ethan Keller (copyright 2026 Ethan Keller), both under the Apache License,
 Version 2.0. See lean/THIRD_PARTY_NOTICES.md.
 
 Files changed from the original:
-  lean/MoserPolygon/Force.lean               lemma names, for Lean 4.33.1
-  lean/MoserPolygon/Long.lean                lemma names, for Lean 4.33.1
-  lean/MoserPolygon/Sound.lean               lemma names, for Lean 4.33.1
-  lean/MoserWormCover/FiniteArcReduction.lean  lemma names, for Lean 4.33.1
-  lean/lean-toolchain                        Lean 4.33.1 instead of 4.36.0
-  lean/lakefile.toml                         Mathlib 4.33.1 instead of 4.36.0
-  lean/lake-manifest.json                    Mathlib 4.33.1 instead of 4.36.0
-  lean/THIRD_PARTY_NOTICES.md                describes these changes
+  lean/THIRD_PARTY_NOTICES.md                a last paragraph was added
   lean/Solution.lean                         the hexagon instead of the octagon
   lean/Challenge.lean                        the hexagon instead of the octagon
   lean/comparator.json                       the hexagon instead of the octagon
-The changes to the first five files are in lean/framework-4.33.1.patch. The first
-four also carry a comment, after their imports, that says they were modified.
+The separate Lean 4.33.1 version also changes four framework files. Those changes
+are in lean/framework-4.33.1.patch and are not applied here.
 
 Files adapted from the original's octagon files:
   lean/MoserPolygon/Hexagon/Shape.lean, Cover.lean and Part00.lean to Part27.lean
@@ -33,12 +26,14 @@ Files made with the original's programs:
 
 Files copied unchanged from the original:
   LICENSE, verify.py, audit.py, lean/LICENSE, lean/tools/convert.py,
-  lean/MoserPolygon/Checker.lean, Length.lean, Lists.lean, Load.lean, Shape.lean,
-  lean/MoserWormCover/PlanarGeometry.lean, WormDefs.lean
+  lean/MoserPolygon/Checker.lean, Force.lean, Length.lean, Lists.lean, Load.lean,
+  Long.lean, Shape.lean, Sound.lean,
+  lean/MoserWormCover/FiniteArcReduction.lean, PlanarGeometry.lean, WormDefs.lean,
+  lean/lean-toolchain, lean/lakefile.toml, lean/lake-manifest.json
 
 Files added: README.md, NOTICE, SHA256SUMS, check_data.py,
   certificate/hexagon.json, lean/Audit.lean, lean/framework-4.33.1.patch,
-  evidence/ and licenses/.
+  lean/formalization.yaml, .github/workflows/lean.yml, evidence/ and licenses/.
 
 The octagon, pentagon, paper, search programs and earlier version in the
 original repository are not included here.
