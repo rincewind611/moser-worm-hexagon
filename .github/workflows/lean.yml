@@ -1,0 +1,88 @@
+# Builds the Lean proof on a clean GitHub machine with Lean 4.36.0 and Mathlib 4.36.0.
+# It runs only when this file changes on the branch lean-4.36.0. It can only read the repository.
+name: Lean 4.36.0 check
+on:
+  push:
+    branches: [lean-4.36.0]
+    paths: ['.github/workflows/lean.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Files and exact Python checks
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/logs"
+          { git rev-parse HEAD; date -u; nproc; free -m; df -h .; } | tee "$RUNNER_TEMP/logs/machine.log"
+          sha256sum -c SHA256SUMS | tee "$RUNNER_TEMP/logs/files.log"
+          python3 -B verify.py certificate/hexagon_cover.json.xz | tee "$RUNNER_TEMP/logs/verify.log"
+          python3 -B audit.py certificate/hexagon_cover.json.xz | tee "$RUNNER_TEMP/logs/audit-py.log"
+          python3 -B check_data.py | tee "$RUNNER_TEMP/logs/check_data.log"
+          grep -q PASS "$RUNNER_TEMP/logs/verify.log"
+          grep -q PASS "$RUNNER_TEMP/logs/audit-py.log"
+          grep -q '^PASS\.' "$RUNNER_TEMP/logs/check_data.log"
+      - name: Install elan 4.5.0
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz" | sha256sum -c -
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Lean version and Mathlib cache
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          lean --version | tee "$RUNNER_TEMP/logs/version.log"
+          grep -q 'version 4\.36\.0' "$RUNNER_TEMP/logs/version.log"
+          lake exe cache get 2>&1 | tail -n 40 | tee "$RUNNER_TEMP/logs/cache.log"
+          git diff --exit-code
+          grep -rhoE 'import Mathlib[A-Za-z0-9_.]*' --include='*.lean' --exclude-dir=.lake . | cut -d' ' -f2 | sort -u > "$RUNNER_TEMP/logs/mathlib-modules.txt"
+          test "$(wc -l < "$RUNNER_TEMP/logs/mathlib-modules.txt")" -eq 22
+          xargs lake build --no-build < "$RUNNER_TEMP/logs/mathlib-modules.txt" 2>&1 | tee "$RUNNER_TEMP/logs/cache-ready.log"
+      - name: Build the proof
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          ( while sleep 5; do free -m | awk '/^Mem:/{print $3}'; done > "$RUNNER_TEMP/logs/memory-mb.txt" 2>/dev/null ) &
+          trap "kill $! 2>/dev/null || true" EXIT
+          SECONDS=0
+          lake build Solution 2>&1 | tee "$RUNNER_TEMP/logs/build.log"
+          echo "lake build Solution: ${SECONDS} s" | tee "$RUNNER_TEMP/logs/time.log"
+      - name: Theorem and axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          lake env lean Audit.lean 2>&1 | tee "$RUNNER_TEMP/logs/audit.log"
+          grep -Fxq "'moser_hexagon' depends on axioms: [propext, Classical.choice, Quot.sound]" "$RUNNER_TEMP/logs/audit.log"
+          test "$(grep -c "depends on axioms" "$RUNNER_TEMP/logs/audit.log")" -eq 1
+          # For information: the printed theorem against the 4.33.1 log. Line breaks may differ between versions.
+          if diff <(tr -s "[:space:]" " " < ../evidence/audit.log) <(tr -s "[:space:]" " " < "$RUNNER_TEMP/logs/audit.log"); then echo "printed theorem: same as 4.33.1"; else echo "printed theorem: differs, compare by eye"; fi
+          if grep -q sorry "$RUNNER_TEMP/logs/audit.log" "$RUNNER_TEMP/logs/build.log"; then echo "unexpected sorry"; exit 1; fi
+      - name: Statement file
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          lake build Challenge 2>&1 | tee "$RUNNER_TEMP/logs/challenge.log"
+          test "$(grep -c 'Challenge\.lean.*sorry' "$RUNNER_TEMP/logs/challenge.log")" -eq 1
+          git diff --exit-code
+      - name: Highest memory in use on the whole machine during the build, in MB
+        if: always()
+        run: sort -n "$RUNNER_TEMP/logs/memory-mb.txt" 2>/dev/null | tail -n 1
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lean-4.36.0-logs
+          path: ${{ runner.temp }}/logs/
+          retention-days: 30
