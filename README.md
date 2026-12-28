@@ -8,13 +8,13 @@ This repository proves that a hexagon of area
 
 covers every such curve.
 
-**This branch is the Lean 4.36.0 version. It has not been compiled as a whole yet.** The [Lean 4.33.1 version](https://github.com/rincewind611/moser-worm-hexagon/tree/c2a50485449395bbfd1b30fc11fb8e97c2d5cd4d) has: there Lean's kernel checked the whole argument, using only the axioms `propext`, `Classical.choice` and `Quot.sound`. The two versions differ in two lemma names in four framework files, in the version files and in comments. Neither uses `native_decide`, and neither has a `sorry` in the proof.
+**This branch is the Lean 4.36.0 version.** Lean's kernel checked the whole argument on a [clean GitHub machine](https://github.com/rincewind611/moser-worm-hexagon/actions/runs/52186966032), using only the axioms `propext`, `Classical.choice` and `Quot.sound`. The [Lean 4.33.1 version](https://github.com/rincewind611/moser-worm-hexagon/tree/c2a50485449395bbfd1b30fc11fb8e97c2d5cd4d) passed the same check on our own Mac. The two versions differ in two lemma names in four framework files, in the version files and in comments. Neither uses `native_decide`, and neither has a `sorry` in the proof.
 
 **This is an application of Joost de Winter's work.** The method, the checker, the search program and almost all of the Lean framework are from [moser-worm-cover](https://github.com/JoostdeWinter/moser-worm-cover), where de Winter proves the same kind of result for an octagon of area 0.2485967593.... The new parts are the shape, its certificate and the Lean files that connect them to de Winter's framework.
 
 **It is not the smallest area claimed.** On December 27, 2026, Roberto Blanco Gómez announced a decagon of area 0.2479485223 ([Zenodo 25688823](https://doi.org/10.5281/zenodo.25688823), [pull request 1590](https://github.com/teorth/optimizationproblems/pull/1590)). Blanco Gómez reports exact computer checks; we are unaware of a Lean proof for that claim as of December 27. We have not independently checked it. If that claim holds, the area proved here is not the record.
 
-As of our search on December 27, 2026, this is the smallest area with a full Lean proof that we know of for rotations and shifts only (the 4.33.1 version). De Winter's octagon is next. Smaller areas are known when reflections are allowed; that is a different version of the problem.
+As of our search on December 27, 2026, this is the smallest area with a full Lean proof that we know of for rotations and shifts only. De Winter's octagon is next. Smaller areas are known when reflections are allowed; that is a different version of the problem.
 
 ## What is proved
 
@@ -49,13 +49,13 @@ This is an upper bound. The theorem does not say that this is the smallest possi
 
 The last command should print the theorem and its three axioms, as in `evidence/audit.log`.
 
-For the 4.33.1 version, the build and audit commands passed on December 27, 2026, on one Mac (M1, 8 GB) with an already installed Mathlib. They took about 11 minutes. We have not tested `lake exe cache get` or a fresh installation. We let only one Lean process work at a time, and all processes together used at most 1.72 GiB of memory. A plain `lake build` may run several at once and need more memory.
+On December 27, 2026, all three commands passed on a clean GitHub machine with a fresh installation. The build took 130 seconds, after about 80 seconds to install Lean and fetch the ready-made Mathlib files. The highest memory in use on the whole machine during the build was about 3.77 GiB, sampled every 5 seconds. On one Mac (M1, 8 GB), the 4.33.1 version took about 11 minutes with only one Lean process working at a time, and used at most 1.72 GiB.
 
 ## Status
 
-- Lean 4.36.0 has not compiled this version as a whole yet. `.github/workflows/lean.yml` runs that check on a clean GitHub machine.
-- Lean 4.33.1 compiled all 44 Lean files of the 4.33.1 version on December 27, 2026. See `evidence/run-summary.md`.
-- That run had two warnings. One is about a large exponent, at line 300 of `Sound.lean`. The other is for the `sorry` in `Challenge.lean`, at line 57, which is explained above.
+- Lean 4.36.0 compiled all 44 Lean files of this version on December 27, 2026 ([the run](https://github.com/rincewind611/moser-worm-hexagon/actions/runs/52186966032), at commit `f798d86`). Only the descriptions and file hashes have changed since that commit. See `evidence/run-summary.md`.
+- Lean 4.33.1 compiled all 44 Lean files of the 4.33.1 version on the same day.
+- Each run had two warnings. One is about a large exponent, at line 299 of `Sound.lean` (line 300 in the 4.33.1 version). The other is for the `sorry` in `Challenge.lean`, at line 57, which is explained above.
 - De Winter's sources are for Lean 4.36.0, and here all eleven framework files are unchanged copies. `lean/framework-4.33.1.patch` holds the changes that the 4.33.1 version makes to them.
 - Two of the 54,173 final cases first used 79 pairs of points, and de Winter's Lean data format holds at most 78. We solved those two cases again, with 76 pairs each. All the certificate checks were then run on the repaired file.
 - No second kernel has checked this proof, and no person outside the project has reviewed it. AI systems reviewed the work, but that is not independent verification.
@@ -66,7 +66,7 @@ For the 4.33.1 version, the build and audit commands passed on December 27, 2026
 | `certificate/` | the shape and the certificate (1.1 MB) |
 | `verify.py`, `audit.py` | de Winter's two exact checkers |
 | `check_data.py` | compares the certificate with the Lean data |
-| `evidence/` | the Lean 4.33.1 run: summary, build, audit and challenge logs, and file hashes |
+| `evidence/` | a summary of both runs, and the logs and file hashes of the 4.33.1 run |
 | `lean/formalization.yaml` | sources, authorship, AI use and limits, in a standard format |
 | `.github/workflows/lean.yml` | the check on a clean GitHub machine |
 | `NOTICE`, `licenses/` | sources, changed files and licenses |
