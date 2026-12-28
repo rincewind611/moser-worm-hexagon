@@ -118,9 +118,10 @@ related_formalizations:
 
 status:
   scope: >-
-    Lean 4.33.1 has checked the complete proof (commit c2a50485449395bbfd1b30fc11fb8e97c2d5cd4d of this
-    repository). This Lean 4.36.0 version has not been compiled as a whole yet, so the counts and axioms
-    below are those of the 4.33.1 run. The result: the hexagon is convex, every continuous curve on [0, 1]
+    Lean 4.36.0 has checked the complete proof on a clean GitHub machine (run 52186966032, commit
+    f798d86a5c2cc752952a2930e09062ed568d570a of this repository). Only descriptions and file hashes have
+    changed since that commit. An earlier version was checked with Lean 4.33.1 (commit
+    c2a50485449395bbfd1b30fc11fb8e97c2d5cd4d). The result: the hexagon is convex, every continuous curve on [0, 1]
     with length (total variation) exactly one fits in it after a rotation and a translation, and its
     Lebesgue measure is the stated number. Not covered: whether a smaller convex cover exists, and curves
     shorter than one, which the theorem does not mention. The count of sorry excludes the deliberate
@@ -141,7 +142,8 @@ automation:
       models: ["Claude (Anthropic)"]
       tool_setup: >-
         Claude searched for the hexagon with de Winter's search program, solved two cases of the
-        certificate again, ran the checks and the Lean 4.33.1 build, and drafted the documentation.
+        certificate again, ran the checks and the Lean 4.33.1 build, wrote the GitHub workflow for the
+        Lean 4.36.0 build, and drafted the documentation.
     - method: "agent"
       models: ["gpt-6.2-sol", "gpt-6.3-astra"]
       tool_setup: >-
@@ -171,7 +173,7 @@ alignment:
       module: "Solution"
       status: "proved"
       note: >-
-        Proved in Solution.lean and checked with Lean 4.33.1; the check with 4.36.0 is pending.
+        Proved in Solution.lean and checked with Lean 4.36.0.
         Challenge.lean states the same theorem with a deliberate sorry, and the proof does not import it.
         The six inequalities are the sides of the hexagon as exact fractions. The predicate
         IsConvexRigidUniversalCover says that the set is convex and that for every curve of length one
